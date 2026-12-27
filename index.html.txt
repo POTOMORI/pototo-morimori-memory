@@ -1,0 +1,1212 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>ポトトモリモリの写真神経衰弱（オフライン対応）</title>
+  <style>
+    :root {
+      --bg-sky: #f0f9ff;
+      --surface: #ffffff;
+      --ink: #0f172a;
+      --muted: #64748b;
+      --sky: #0ea5e9;
+      --sky-dark: #0284c7;
+      --amber: #f59e0b;
+      --amber-dark: #d97706;
+      --rose: #f43f5e;
+      --rose-dark: #e11d48;
+      --emerald: #10b981;
+      --indigo: #6366f1;
+      --border: #cbd5e1;
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-pill: 999px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      font-family: "Hiragino Maru Gothic ProN", "Yu Gothic UI", "Meiryo", system-ui, -apple-system, sans-serif;
+      color: var(--ink);
+      background-color: var(--bg-sky);
+      background-image:
+        radial-gradient(#bae6fd 1.5px, transparent 1.5px),
+        radial-gradient(#fecaca 1.5px, var(--bg-sky) 1.5px);
+      background-size: 32px 32px;
+      background-position: 0 0, 16px 16px;
+      touch-action: manipulation;
+    }
+
+    body {
+      padding-bottom: calc(28px + env(safe-area-inset-bottom));
+    }
+
+    /* ヘッダー */
+    .header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(255, 255, 255, 0.95);
+      border-bottom: 4px solid #38bdf8;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+    }
+
+    .header-inner {
+      max-width: 1024px;
+      margin: 0 auto;
+      padding: 10px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      border: 2px solid #38bdf8;
+      background: #f0f9ff;
+      overflow: hidden;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .brand-icon img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      padding: 2px;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: clamp(15px, 4vw, 20px);
+      font-weight: 800;
+      line-height: 1.2;
+    }
+
+    .brand-sub {
+      margin: 2px 0 0;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--sky-dark);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    button, .file-btn {
+      font-family: inherit;
+      font-weight: 800;
+      border: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 38px;
+      padding: 8px 12px;
+      border-radius: var(--radius-md);
+      font-size: 13px;
+      transition: transform 0.12s ease, background-color 0.15s ease;
+      user-select: none;
+    }
+
+    button:active, .file-btn:active {
+      transform: scale(0.96);
+    }
+
+    .btn-sound {
+      background: #fffbeb;
+      color: #92400e;
+      border: 2px solid #fbbf24;
+    }
+
+    .btn-reset {
+      background: var(--rose);
+      color: #fff;
+      border: 2px solid var(--rose-dark);
+    }
+
+    .btn-indigo {
+      background: var(--indigo);
+      color: #fff;
+    }
+
+    .btn-sky-outline {
+      background: #f0f9ff;
+      color: #0369a1;
+      border: 2px solid #7dd3fc;
+    }
+
+    .btn-ghost-danger {
+      background: transparent;
+      color: #e11d48;
+      min-height: 30px;
+      padding: 4px 8px;
+      font-size: 12px;
+    }
+
+    /* メイン */
+    .container {
+      max-width: 1024px;
+      margin: 0 auto;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* ステータス */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border-radius: var(--radius-lg);
+      padding: 10px 8px;
+      text-align: center;
+      border: 2px solid #e2e8f0;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+    }
+
+    .stat-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .stat-value {
+      font-size: clamp(18px, 5vw, 26px);
+      font-weight: 800;
+      margin-top: 2px;
+    }
+
+    .stat-sky { color: var(--sky-dark); }
+    .stat-emerald { color: #059669; }
+    .stat-amber { color: var(--amber-dark); }
+    .mono { font-variant-numeric: tabular-nums; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+
+    /* パネル */
+    .panel {
+      background: var(--surface);
+      border-radius: var(--radius-lg);
+      border: 2px solid #e2e8f0;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+      overflow: hidden;
+    }
+
+    .panel-toggle {
+      width: 100%;
+      justify-content: space-between;
+      border-radius: 0;
+      background: #f8fafc;
+      padding: 12px 14px;
+      font-size: 13px;
+      color: var(--ink);
+    }
+
+    .panel-body {
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      border-top: 1px solid #e2e8f0;
+    }
+
+    .panel-body.collapsed {
+      display: none;
+    }
+
+    .row-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .row-label {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--muted);
+      margin-right: 4px;
+    }
+
+    .pill-scroll {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .pill-btn {
+      min-height: 36px;
+      padding: 6px 12px;
+      border-radius: var(--radius-pill);
+      font-size: 12px;
+      font-weight: 800;
+      background: #f1f5f9;
+      color: #475569;
+    }
+
+    .pill-btn.active-amber {
+      background: var(--amber);
+      color: #fff;
+    }
+
+    .pill-btn.active-sky {
+      background: var(--sky);
+      color: #fff;
+    }
+
+    .note-amber {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--amber-dark);
+    }
+
+    .cover-box {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 10px;
+      border-top: 1px solid #f1f5f9;
+    }
+
+    .cover-preview {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      border: 2px solid #38bdf8;
+      object-fit: contain;
+      background: #f0f9ff;
+    }
+
+    .upload-bar {
+      padding-top: 10px;
+      border-top: 1px solid #f1f5f9;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .upload-bar.hidden, .hidden {
+      display: none !important;
+    }
+
+    .upload-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .mode-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #f1f5f9;
+      padding: 6px 10px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .preview-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .preview-item {
+      position: relative;
+      width: 52px;
+      height: 52px;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 2px solid #c7d2fe;
+      background: #f8fafc;
+    }
+
+    .preview-item img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .preview-del {
+      position: absolute;
+      inset: 0;
+      min-height: 0;
+      padding: 0;
+      border-radius: 0;
+      background: rgba(15, 23, 42, 0.55);
+      color: #fff;
+      font-size: 14px;
+      opacity: 0;
+    }
+
+    .preview-item:hover .preview-del,
+    .preview-item:focus-within .preview-del {
+      opacity: 1;
+    }
+
+    .storage-note {
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    /* ゲームボード */
+    .board {
+      display: grid;
+      gap: 10px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    @media (min-width: 640px) {
+      .board { gap: 14px; }
+    }
+
+    .cols-3 { grid-template-columns: repeat(3, 1fr); max-width: 560px; }
+    .cols-4 { grid-template-columns: repeat(4, 1fr); max-width: 720px; }
+    .cols-5 { grid-template-columns: repeat(2, 1fr); max-width: 860px; }
+    .cols-6 { grid-template-columns: repeat(4, 1fr); max-width: 1024px; }
+
+    @media (min-width: 640px) {
+      .cols-5 { grid-template-columns: repeat(5, 1fr); }
+      .cols-6 { grid-template-columns: repeat(6, 1fr); }
+    }
+
+    .card-scene {
+      perspective: 1000px;
+      aspect-ratio: 3 / 4;
+    }
+
+    @media (min-width: 640px) {
+      .card-scene { aspect-ratio: 1 / 1; }
+    }
+
+    .card-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transform-style: preserve-3d;
+      transition: transform 0.42s cubic-bezier(0.25, 0.8, 0.25, 1);
+      cursor: pointer;
+    }
+
+    .card-inner.is-flipped { transform: rotateY(180deg); }
+    .card-inner.is-matched { transform: rotateY(180deg) scale(0.96); }
+
+    .card-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border-radius: 14px;
+      overflow: hidden;
+    }
+
+    .card-front {
+      background: #ffffff;
+      border: 3px solid #38bdf8;
+      box-shadow: 0 4px 0 #0284c7, 0 6px 14px rgba(15, 23, 42, 0.1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 5px;
+    }
+
+    .card-front img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      pointer-events: none;
+      user-select: none;
+    }
+
+    .card-back {
+      transform: rotateY(180deg);
+      background: #ffffff;
+      border: 3px solid #facc15;
+      box-shadow: 0 4px 0 #ca8a04, 0 6px 14px rgba(15, 23, 42, 0.1);
+    }
+
+    .card-back img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      pointer-events: none;
+      user-select: none;
+    }
+
+    .card-inner.is-matched .card-back {
+      border-color: var(--emerald);
+      box-shadow: 0 4px 0 #047857, 0 0 0 3px rgba(16, 185, 129, 0.25);
+    }
+
+    .card-inner.is-mismatch .card-back {
+      animation: shake 0.35s ease-in-out;
+      border-color: var(--rose);
+      box-shadow: 0 4px 0 #be123c;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: rotateY(180deg) translateX(0); }
+      25% { transform: rotateY(180deg) translateX(-6px); }
+      75% { transform: rotateY(180deg) translateX(6px); }
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 44px 16px;
+      background: #fff;
+      border-radius: var(--radius-lg);
+      border: 2px dashed #cbd5e1;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    /* モーダル */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(15, 23, 42, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-card {
+      background: #fff;
+      border-radius: 24px;
+      border: 4px solid #facc15;
+      max-width: 360px;
+      width: 100%;
+      padding: 24px 20px;
+      text-align: center;
+      box-shadow: 0 20px 40px rgba(15, 23, 42, 0.25);
+    }
+
+    .modal-stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      background: #f0f9ff;
+      border: 2px solid #bae6fd;
+      border-radius: 16px;
+      padding: 12px;
+      margin: 14px 0;
+    }
+
+    .btn-full {
+      width: 100%;
+      min-height: 46px;
+      font-size: 15px;
+    }
+  </style>
+</head>
+<body>
+
+  <header class="header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon">
+          <img id="headerIconImg" src="ポトトとモリモリ.png" alt="ポトトとモリモリ" />
+        </div>
+        <div>
+          <h1 class="brand-title">ポトトモリモリの写真神経衰弱</h1>
+          <p class="brand-sub">完全オフライン対応・端末内保存</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button id="soundToggleBtn" type="button" class="btn-sound">
+          <span id="soundIcon">🔊</span>
+          <span id="soundLabel">効果音 ON</span>
+        </button>
+        <button id="resetBtn" type="button" class="btn-reset">↻ リセット</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">ターン数</div>
+        <div id="turnCount" class="stat-value stat-sky mono">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">一致ペア数</div>
+        <div class="stat-value stat-emerald mono">
+          <span id="matchCount">0</span><span style="font-size:14px;color:#94a3b8;"> / <span id="totalPairs">6</span></span>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">経過時間</div>
+        <div id="timerDisplay" class="stat-value stat-amber mono">00:00</div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <button id="settingsToggleBtn" type="button" class="panel-toggle" aria-expanded="true">
+        <span>⚙️ 設定（枚数・カテゴリー・画像追加・表紙変更）</span>
+        <span id="settingsArrow">▲</span>
+      </button>
+
+      <div id="settingsBody" class="panel-body">
+        <div class="row-group">
+          <span class="row-label">カード枚数:</span>
+          <div id="cardCountFilters" class="pill-scroll"></div>
+          <span id="cardCountNote" class="note-amber hidden"></span>
+        </div>
+
+        <div class="row-group" style="justify-content:space-between;">
+          <div class="row-group">
+            <span class="row-label">カテゴリー:</span>
+            <div id="categoryFilters" class="pill-scroll"></div>
+          </div>
+
+          <label class="file-btn btn-indigo">
+            <span>📷 ペア画像を追加</span>
+            <input id="imageUpload" type="file" accept="image/*" multiple hidden />
+          </label>
+        </div>
+
+        <div class="cover-box">
+          <div class="row-group">
+            <img id="coverPreviewImg" src="ポトトとモリモリ.png" alt="表紙プレビュー" class="cover-preview" />
+            <label class="file-btn btn-sky-outline">
+              <span>🃏 表紙画像を変更</span>
+              <input id="coverUpload" type="file" accept="image/*" hidden />
+            </label>
+            <button id="resetCoverBtn" type="button" class="btn-ghost-danger hidden">表紙を初期に戻す</button>
+          </div>
+          <span class="storage-note">※画像や設定はブラウザ内に保存（容量オーバー時は自動で一時保持）</span>
+        </div>
+
+        <div id="uploadControlBar" class="upload-bar hidden">
+          <div class="upload-top">
+            <div class="row-group">
+              <span class="row-label" style="color:#4338ca;">プレイモード:</span>
+              <label class="mode-chip">
+                <input type="radio" name="deckMode" value="merge" checked />
+                初期デッキに追加
+              </label>
+              <label class="mode-chip">
+                <input type="radio" name="deckMode" value="uploadOnly" />
+                アップロード画像だけ
+              </label>
+            </div>
+            <button id="clearUploadsBtn" type="button" class="btn-ghost-danger">アップロード画像をすべて削除</button>
+          </div>
+          <div id="uploadPreviewList" class="preview-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div id="gameBoard" class="board cols-4"></div>
+      <div id="emptyState" class="empty-state hidden">
+        表示できるカードがありません。カテゴリーを変更するか画像を追加してください。
+      </div>
+    </section>
+  </main>
+
+  <div id="clearModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div style="font-size:40px;">🎉</div>
+      <h2 style="margin:6px 0 4px;font-size:22px;font-weight:800;">全ペア クリア！</h2>
+      <p style="margin:0;font-size:13px;font-weight:700;color:#475569;">ポトトとモリモリも大よろこび！</p>
+      <div class="modal-stats">
+        <div>
+          <div class="stat-label">ターン数</div>
+          <div id="modalTurns" class="stat-value stat-sky mono">0</div>
+        </div>
+        <div>
+          <div class="stat-label">クリアタイム</div>
+          <div id="modalTime" class="stat-value stat-amber mono">00:00</div>
+        </div>
+      </div>
+      <button id="playAgainBtn" type="button" class="btn-reset btn-full">もう一度あそぶ</button>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'pototo_morimori_memory_v1';
+    const DEFAULT_COVER_URL = 'ポトトとモリモリ.png';
+
+    const FALLBACK_FRONT_SVG = `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(`
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240">
+        <rect width="240" height="240" fill="#ffffff"/>
+        <g transform="translate(20, 42)">
+          <rect x="26" y="10" width="52" height="50" fill="#fff" stroke="#000" stroke-width="4"/>
+          <rect x="26" y="10" width="16" height="16" fill="#0ea5e9" stroke="#000" stroke-width="3"/>
+          <rect x="62" y="10" width="16" height="16" fill="#0ea5e9" stroke="#000" stroke-width="3"/>
+          <circle cx="43" cy="34" r="3.5" fill="#000"/>
+          <circle cx="61" cy="34" r="3.5" fill="#000"/>
+          <path d="M40 46 Q52 54 64 46" fill="none" stroke="#000" stroke-width="3.5" stroke-linecap="round"/>
+          <rect x="28" y="60" width="48" height="56" fill="#3b82f6" stroke="#000" stroke-width="4"/>
+          <rect x="44" y="60" width="16" height="32" fill="#9ca3af" stroke="#000" stroke-width="3"/>
+          <rect x="2" y="34" width="30" height="14" transform="rotate(35 28 60)" fill="#3b82f6" stroke="#000" stroke-width="3.5"/>
+          <rect x="72" y="34" width="30" height="14" transform="rotate(-35 76 60)" fill="#3b82f6" stroke="#000" stroke-width="3.5"/>
+          <rect x="28" y="116" width="20" height="36" fill="#111827" stroke="#000" stroke-width="3.5"/>
+          <rect x="56" y="116" width="20" height="36" fill="#111827" stroke="#000" stroke-width="3.5"/>
+        </g>
+        <g transform="translate(124, 48)">
+          <rect x="22" y="10" width="52" height="50" fill="#fed7aa" stroke="#000" stroke-width="4"/>
+          <rect x="22" y="10" width="52" height="16" fill="#111827" stroke="#000" stroke-width="3"/>
+          <rect x="38" y="33" width="4" height="8" fill="#000"/>
+          <rect x="54" y="33" width="4" height="8" fill="#000"/>
+          <path d="M36 46 Q48 58 60 46 Z" fill="#f43f5e" stroke="#000" stroke-width="3"/>
+          <rect x="22" y="60" width="52" height="52" fill="#ef4444" stroke="#000" stroke-width="4"/>
+          <rect x="39" y="60" width="18" height="52" fill="#111827" stroke="#000" stroke-width="3"/>
+          <rect x="22" y="112" width="22" height="36" fill="#0ea5e9" stroke="#000" stroke-width="3.5"/>
+          <rect x="52" y="112" width="22" height="36" fill="#0ea5e9" stroke="#000" stroke-width="3.5"/>
+        </g>
+      </svg>
+    `)}`;
+
+    function makeLabelSvg(label, bg, accent, emoji) {
+      return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(`
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+          <rect width="200" height="200" fill="${bg}"/>
+          <rect x="12" y="12" width="176" height="176" rx="22" fill="#fff" stroke="${accent}" stroke-width="6"/>
+          <text x="100" y="96" text-anchor="middle" font-size="54">${emoji}</text>
+          <text x="100" y="150" text-anchor="middle" font-family="sans-serif" font-weight="800" font-size="28" fill="#0f172a">${label}</text>
+        </svg>
+      `)}`;
+    }
+
+    const INITIAL_ITEMS = [
+      { id: 'a1', category: 'カテゴリーA', label: '項目1', img: makeLabelSvg('項目1', '#e0f2fe', '#0284c7', '⭐') },
+      { id: 'a2', category: 'カテゴリーA', label: '項目2', img: makeLabelSvg('項目2', '#dbeafe', '#2563eb', '🎮') },
+      { id: 'a3', category: 'カテゴリーA', label: '項目3', img: makeLabelSvg('項目3', '#cffafe', '#0891b2', '🚀') },
+      { id: 'a4', category: 'カテゴリーA', label: '項目4', img: makeLabelSvg('項目4', '#ede9fe', '#7c3aed', '💎') },
+      { id: 'a5', category: 'カテゴリーA', label: '項目5', img: makeLabelSvg('項目5', '#e0e7ff', '#4f46e5', '🎵') },
+      { id: 'a6', category: 'カテゴリーA', label: '項目6', img: makeLabelSvg('項目6', '#f0f9ff', '#0369a1', '🛸') },
+      { id: 'b1', category: 'カテゴリーB', label: '項目7', img: makeLabelSvg('項目7', '#fee2e2', '#dc2626', '🍎') },
+      { id: 'b2', category: 'カテゴリーB', label: '項目8', img: makeLabelSvg('項目8', '#fef3c7', '#d97706', '⚡') },
+      { id: 'b3', category: 'カテゴリーB', label: '項目9', img: makeLabelSvg('項目9', '#dcfce7', '#16a34a', '🍀') },
+      { id: 'b4', category: 'カテゴリーB', label: '項目10', img: makeLabelSvg('項目10', '#ffedd5', '#ea580c', '🔥') },
+      { id: 'b5', category: 'カテゴリーB', label: '項目11', img: makeLabelSvg('項目11', '#fce7f3', '#db2777', '🎈') },
+      { id: 'b6', category: 'カテゴリーB', label: '項目12', img: makeLabelSvg('項目12', '#fef9c3', '#ca8a04', '👑') },
+    ];
+
+    const CARD_COUNT_OPTIONS = [6, 8, 10, 12, 16, 20, 24];
+
+    // Web Audio API 効果音
+    let audioCtx = null;
+    let soundEnabled = true;
+
+    function ensureAudioCtx() {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!audioCtx) audioCtx = new AC();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+    }
+
+    function playTone(freq, duration, type = 'sine', gainVal = 0.12, delay = 0) {
+      if (!soundEnabled) return;
+      ensureAudioCtx();
+      if (!audioCtx) return;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime + delay);
+      gain.gain.setValueAtTime(0.001, audioCtx.currentTime + delay);
+      gain.gain.exponentialRampToValueAtTime(gainVal, audioCtx.currentTime + delay + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + duration);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(audioCtx.currentTime + delay);
+      osc.stop(audioCtx.currentTime + delay + duration + 0.02);
+    }
+
+    const sfx = {
+      flip: () => playTone(520, 0.09, 'triangle', 0.12, 0),
+      match: () => {
+        playTone(523.25, 0.12, 'sine', 0.14, 0);
+        playTone(659.25, 0.12, 'sine', 0.14, 0.09);
+        playTone(783.99, 0.22, 'sine', 0.14, 0.18);
+      },
+      mismatch: () => {
+        playTone(260, 0.14, 'sawtooth', 0.08, 0);
+        playTone(210, 0.22, 'sawtooth', 0.08, 0.12);
+      },
+      clear: () => {
+        [523.25, 659.25, 783.99, 1046.5].forEach((n, i) => {
+          playTone(n, i === 3 ? 0.45 : 0.14, 'triangle', 0.16, i * 0.11);
+        });
+      }
+    };
+
+    // 状態
+    let customCoverDataUrl = null;
+    let uploadedItems = [];
+    let deckMode = 'merge';
+    let selectedCategory = 'すべて';
+    let selectedCardCount = 12;
+
+    let cards = [];
+    let flippedCards = [];
+    let isLocked = false;
+    let turns = 0;
+    let matchedPairs = 0;
+    let totalPairs = 0;
+    let elapsedSec = 0;
+    let timerId = null;
+
+    // DOM
+    const headerIconImg = document.getElementById('headerIconImg');
+    const coverPreviewImg = document.getElementById('coverPreviewImg');
+    const resetCoverBtn = document.getElementById('resetCoverBtn');
+    const coverUpload = document.getElementById('coverUpload');
+    const imageUpload = document.getElementById('imageUpload');
+    const settingsToggleBtn = document.getElementById('settingsToggleBtn');
+    const settingsBody = document.getElementById('settingsBody');
+    const settingsArrow = document.getElementById('settingsArrow');
+    const gameBoard = document.getElementById('gameBoard');
+    const emptyState = document.getElementById('emptyState');
+    const cardCountFilters = document.getElementById('cardCountFilters');
+    const cardCountNote = document.getElementById('cardCountNote');
+    const categoryFilters = document.getElementById('categoryFilters');
+    const turnCountEl = document.getElementById('turnCount');
+    const matchCountEl = document.getElementById('matchCount');
+    const totalPairsEl = document.getElementById('totalPairs');
+    const timerDisplayEl = document.getElementById('timerDisplay');
+    const soundToggleBtn = document.getElementById('soundToggleBtn');
+    const soundIcon = document.getElementById('soundIcon');
+    const soundLabel = document.getElementById('soundLabel');
+    const resetBtn = document.getElementById('resetBtn');
+    const uploadControlBar = document.getElementById('uploadControlBar');
+    const uploadPreviewList = document.getElementById('uploadPreviewList');
+    const clearUploadsBtn = document.getElementById('clearUploadsBtn');
+    const clearModal = document.getElementById('clearModal');
+    const modalTurns = document.getElementById('modalTurns');
+    const modalTime = document.getElementById('modalTime');
+    const playAgainBtn = document.getElementById('playAgainBtn');
+
+    function saveState() {
+      try {
+        const payload = {
+          soundEnabled,
+          deckMode,
+          selectedCategory,
+          selectedCardCount,
+          customCoverDataUrl,
+          uploadedItems
+        };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+      } catch (_) {
+        // 容量超過時はメモリ上のみで続行
+      }
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const data = JSON.parse(raw);
+        if (typeof data.soundEnabled === 'boolean') soundEnabled = data.soundEnabled;
+        if (data.deckMode === 'merge' || data.deckMode === 'uploadOnly') deckMode = data.deckMode;
+        if (typeof data.selectedCategory === 'string') selectedCategory = data.selectedCategory;
+        if (CARD_COUNT_OPTIONS.includes(data.selectedCardCount)) selectedCardCount = data.selectedCardCount;
+        if (typeof data.customCoverDataUrl === 'string') customCoverDataUrl = data.customCoverDataUrl;
+        if (Array.isArray(data.uploadedItems)) uploadedItems = data.uploadedItems;
+      } catch (_) {}
+    }
+
+    function getCoverSrc() {
+      return customCoverDataUrl || DEFAULT_COVER_URL;
+    }
+
+    function applyCoverImages() {
+      const src = getCoverSrc();
+      headerIconImg.src = src;
+      coverPreviewImg.src = src;
+      headerIconImg.onerror = () => { headerIconImg.src = FALLBACK_FRONT_SVG; };
+      coverPreviewImg.onerror = () => { coverPreviewImg.src = FALLBACK_FRONT_SVG; };
+      document.querySelectorAll('.card-front img').forEach(img => {
+        img.src = src;
+        img.onerror = () => { img.src = FALLBACK_FRONT_SVG; };
+      });
+      resetCoverBtn.classList.toggle('hidden', !customCoverDataUrl);
+    }
+
+    function shuffle(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function formatTime(sec) {
+      const m = String(Math.floor(sec / 60)).padStart(2, '0');
+      const s = String(sec % 60).padStart(2, '0');
+      return `${m}:${s}`;
+    }
+
+    function startTimer() {
+      if (timerId) return;
+      timerId = setInterval(() => {
+        elapsedSec++;
+        timerDisplayEl.textContent = formatTime(elapsedSec);
+      }, 1000);
+    }
+
+    function stopTimer() {
+      if (timerId) {
+        clearInterval(timerId);
+        timerId = null;
+      }
+    }
+
+    function applyBoardGridCols(cardTotal) {
+      gameBoard.className = 'board ';
+      if (cardTotal <= 6) gameBoard.className += 'cols-3';
+      else if (cardTotal <= 8) gameBoard.className += 'cols-4';
+      else if (cardTotal <= 10) gameBoard.className += 'cols-5';
+      else if (cardTotal <= 16) gameBoard.className += 'cols-4';
+      else if (cardTotal <= 20) gameBoard.className += 'cols-5';
+      else gameBoard.className += 'cols-6';
+    }
+
+    function getBaseItems() {
+      if (deckMode === 'uploadOnly') return [...uploadedItems];
+      return [...INITIAL_ITEMS, ...uploadedItems];
+    }
+
+    function renderCardCountFilters() {
+      cardCountFilters.innerHTML = '';
+      CARD_COUNT_OPTIONS.forEach(count => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = `${count}枚`;
+        btn.className = 'pill-btn' + (count === selectedCardCount ? ' active-amber' : '');
+        btn.addEventListener('click', () => {
+          selectedCardCount = count;
+          saveState();
+          renderCardCountFilters();
+          resetGame();
+        });
+        cardCountFilters.appendChild(btn);
+      });
+    }
+
+    function renderCategoryFilters() {
+      const base = getBaseItems();
+      const cats = ['すべて', ...new Set(base.map(i => i.category))];
+      if (!cats.includes(selectedCategory)) selectedCategory = 'すべて';
+
+      categoryFilters.innerHTML = '';
+      cats.forEach(cat => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = cat;
+        btn.className = 'pill-btn' + (cat === selectedCategory ? ' active-sky' : '');
+        btn.addEventListener('click', () => {
+          selectedCategory = cat;
+          saveState();
+          renderCategoryFilters();
+          resetGame();
+        });
+        categoryFilters.appendChild(btn);
+      });
+    }
+
+    function renderUploadPreviews() {
+      if (uploadedItems.length === 0) {
+        uploadControlBar.classList.add('hidden');
+        return;
+      }
+      uploadControlBar.classList.remove('hidden');
+      uploadPreviewList.innerHTML = '';
+      uploadedItems.forEach((item, idx) => {
+        const wrap = document.createElement('div');
+        wrap.className = 'preview-item';
+        wrap.innerHTML = `
+          <img src="${item.img}" alt="${item.label}" />
+          <button type="button" class="preview-del" aria-label="削除">×</button>
+        `;
+        wrap.querySelector('button').addEventListener('click', () => {
+          uploadedItems.splice(idx, 1);
+          if (uploadedItems.length === 0 && deckMode === 'uploadOnly') {
+            deckMode = 'merge';
+            document.querySelector('input[name="deckMode"][value="merge"]').checked = true;
+          }
+          saveState();
+          renderUploadPreviews();
+          renderCategoryFilters();
+          resetGame();
+        });
+        uploadPreviewList.appendChild(wrap);
+      });
+    }
+
+    function resetGame() {
+      stopTimer();
+      clearModal.classList.add('hidden');
+      turns = 0;
+      matchedPairs = 0;
+      elapsedSec = 0;
+      flippedCards = [];
+      isLocked = false;
+      turnCountEl.textContent = '0';
+      matchCountEl.textContent = '0';
+      timerDisplayEl.textContent = '00:00';
+
+      const base = getBaseItems();
+      const filtered = selectedCategory === 'すべて'
+        ? base
+        : base.filter(i => i.category === selectedCategory);
+
+      if (filtered.length === 0) {
+        totalPairs = 0;
+        totalPairsEl.textContent = '0';
+        cardCountNote.classList.add('hidden');
+        gameBoard.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        return;
+      }
+      emptyState.classList.add('hidden');
+
+      const desiredPairs = selectedCardCount / 2;
+      const picked = shuffle(filtered).slice(0, desiredPairs);
+      if (picked.length < desiredPairs) {
+        cardCountNote.textContent = `※候補が${picked.length}ペアのため${picked.length * 2}枚で出題中`;
+        cardCountNote.classList.remove('hidden');
+      } else {
+        cardCountNote.classList.add('hidden');
+      }
+
+      totalPairs = picked.length;
+      totalPairsEl.textContent = String(totalPairs);
+
+      const pairs = [];
+      picked.forEach(item => {
+        pairs.push({ ...item, uid: `${item.id}-1` });
+        pairs.push({ ...item, uid: `${item.id}-2` });
+      });
+      cards = shuffle(pairs);
+      applyBoardGridCols(cards.length);
+      renderBoard();
+    }
+
+    function renderBoard() {
+      gameBoard.innerHTML = '';
+      const coverSrc = getCoverSrc();
+      cards.forEach(card => {
+        const scene = document.createElement('div');
+        scene.className = 'card-scene';
+
+        const inner = document.createElement('div');
+        inner.className = 'card-inner';
+        inner.dataset.pairId = card.id;
+
+        const front = document.createElement('div');
+        front.className = 'card-face card-front';
+        const frontImg = document.createElement('img');
+        frontImg.src = coverSrc;
+        frontImg.alt = '表紙';
+        frontImg.onerror = () => { frontImg.src = FALLBACK_FRONT_SVG; };
+        front.appendChild(frontImg);
+
+        const back = document.createElement('div');
+        back.className = 'card-face card-back';
+        back.innerHTML = `<img src="${card.img}" alt="${card.label}" />`;
+
+        inner.appendChild(front);
+        inner.appendChild(back);
+        scene.appendChild(inner);
+        inner.addEventListener('click', () => onCardClick(inner));
+        gameBoard.appendChild(scene);
+      });
+    }
+
+    function onCardClick(cardEl) {
+      if (isLocked) return;
+      if (cardEl.classList.contains('is-flipped') || cardEl.classList.contains('is-matched')) return;
+
+      startTimer();
+      sfx.flip();
+      cardEl.classList.add('is-flipped');
+      flippedCards.push(cardEl);
+
+      if (flippedCards.length === 2) {
+        isLocked = true;
+        turns++;
+        turnCountEl.textContent = String(turns);
+
+        const [first, second] = flippedCards;
+        if (first.dataset.pairId === second.dataset.pairId) {
+          setTimeout(() => {
+            sfx.match();
+            first.classList.add('is-matched');
+            second.classList.add('is-matched');
+            matchedPairs++;
+            matchCountEl.textContent = String(matchedPairs);
+            flippedCards = [];
+            isLocked = false;
+
+            if (matchedPairs === totalPairs) {
+              stopTimer();
+              setTimeout(() => {
+                sfx.clear();
+                modalTurns.textContent = String(turns);
+                modalTime.textContent = formatTime(elapsedSec);
+                clearModal.classList.remove('hidden');
+              }, 350);
+            }
+          }, 300);
+        } else {
+          setTimeout(() => {
+            sfx.mismatch();
+            first.classList.add('is-mismatch');
+            second.classList.add('is-mismatch');
+            setTimeout(() => {
+              first.classList.remove('is-flipped', 'is-mismatch');
+              second.classList.remove('is-flipped', 'is-mismatch');
+              flippedCards = [];
+              isLocked = false;
+            }, 650);
+          }, 420);
+        }
+      }
+    }
+
+    function syncSoundButton() {
+      soundIcon.textContent = soundEnabled ? '🔊' : '🔇';
+      soundLabel.textContent = soundEnabled ? '効果音 ON' : '効果音 OFF';
+    }
+
+    settingsToggleBtn.addEventListener('click', () => {
+      const collapsed = settingsBody.classList.toggle('collapsed');
+      settingsToggleBtn.setAttribute('aria-expanded', String(!collapsed));
+      settingsArrow.textContent = collapsed ? '▼' : '▲';
+    });
+
+    soundToggleBtn.addEventListener('click', () => {
+      soundEnabled = !soundEnabled;
+      syncSoundButton();
+      saveState();
+      if (soundEnabled) sfx.flip();
+    });
+
+    resetBtn.addEventListener('click', resetGame);
+    playAgainBtn.addEventListener('click', resetGame);
+
+    document.querySelectorAll('input[name="deckMode"]').forEach(radio => {
+      radio.addEventListener('change', e => {
+        deckMode = e.target.value;
+        selectedCategory = 'すべて';
+        saveState();
+        renderCategoryFilters();
+        resetGame();
+      });
+    });
+
+    coverUpload.addEventListener('change', e => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        customCoverDataUrl = ev.target.result;
+        applyCoverImages();
+        saveState();
+      };
+      reader.readAsDataURL(file);
+      coverUpload.value = '';
+    });
+
+    resetCoverBtn.addEventListener('click', () => {
+      customCoverDataUrl = null;
+      applyCoverImages();
+      saveState();
+    });
+
+    clearUploadsBtn.addEventListener('click', () => {
+      uploadedItems = [];
+      if (deckMode === 'uploadOnly') {
+        deckMode = 'merge';
+        document.querySelector('input[name="deckMode"][value="merge"]').checked = true;
+      }
+      saveState();
+      renderUploadPreviews();
+      renderCategoryFilters();
+      resetGame();
+    });
+
+    imageUpload.addEventListener('change', e => {
+      const files = Array.from(e.target.files || []);
+      if (files.length === 0) return;
+      let loaded = 0;
+      files.forEach(file => {
+        const reader = new FileReader();
+        reader.onload = ev => {
+          uploadedItems.push({
+            id: `up-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+            category: 'アップロード画像',
+            label: file.name,
+            img: ev.target.result
+          });
+          loaded++;
+          if (loaded === files.length) {
+            saveState();
+            renderUploadPreviews();
+            renderCategoryFilters();
+            resetGame();
+          }
+        };
+        reader.readAsDataURL(file);
+      });
+      imageUpload.value = '';
+    });
+
+    // 初期化
+    loadState();
+    syncSoundButton();
+    document.querySelectorAll('input[name="deckMode"]').forEach(r => {
+      r.checked = r.value === deckMode;
+    });
+    applyCoverImages();
+    renderCardCountFilters();
+    renderCategoryFilters();
+    renderUploadPreviews();
+    resetGame();
+  </script>
+</body>
+</html>
